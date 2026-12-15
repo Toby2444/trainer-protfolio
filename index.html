@@ -201,7 +201,203 @@
     .contact-links a:hover { border-color: var(--accent); color: var(--accent); }
     footer { padding: 28px 0; color: #777; font-size: .82rem; }
     .footer-inner { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    
+// 活動度改善案例資料
+const mobilityCases = [
+  {
+    title: "肩關節活動度改善",
+    images: [
+      {
+        src: "images/shoulder-before.jpg",
+        caption: "改善前｜初始活動度評估"
+      },
+      {
+        src: "images/shoulder-process-01.jpg",
+        caption: "訓練過程｜動作一"
+      },
+      {
+        src: "images/shoulder-process-02.jpg",
+        caption: "訓練過程｜動作二"
+      },
+      {
+        src: "images/shoulder-after.jpg",
+        caption: "改善後｜再次活動度評估"
+      }
+    ]
+  },
 
+  {
+    title: "髖關節活動度改善",
+    images: [
+      {
+        src: "images/hip-before.jpg",
+        caption: "改善前"
+      },
+      {
+        src: "images/hip-process-01.jpg",
+        caption: "訓練過程一"
+      },
+      {
+        src: "images/hip-process-02.jpg",
+        caption: "訓練過程二"
+      },
+      {
+        src: "images/hip-after.jpg",
+        caption: "改善後"
+      }
+    ]
+  },
+
+  {
+    title: "踝關節活動度改善",
+    images: [
+      {
+        src: "images/ankle-before.jpg",
+        caption: "改善前"
+      },
+      {
+        src: "images/ankle-process-01.jpg",
+        caption: "訓練過程一"
+      },
+      {
+        src: "images/ankle-process-02.jpg",
+        caption: "訓練過程二"
+      },
+      {
+        src: "images/ankle-after.jpg",
+        caption: "改善後"
+      }
+    ]
+  }
+];
+
+// 取得 HTML 元素
+const lightbox = document.getElementById("gallery-lightbox");
+const image = document.getElementById("lightbox-image");
+const title = document.getElementById("lightbox-title");
+const caption = document.getElementById("lightbox-caption");
+const counter = document.getElementById("lightbox-counter");
+const thumbs = document.getElementById("lightbox-thumbs");
+
+let currentCase = 0;
+let currentImage = 0;
+let touchStartX = 0;
+
+// 顯示目前圖片
+function showImage() {
+  const item = mobilityCases[currentCase];
+  const photo = item.images[currentImage];
+
+  title.textContent = item.title;
+  image.src = photo.src;
+  image.alt = photo.caption;
+  caption.textContent = photo.caption;
+
+  counter.textContent =
+    `${currentImage + 1} / ${item.images.length}`;
+
+  thumbs.querySelectorAll("button").forEach((btn, i) => {
+    btn.setAttribute(
+      "aria-current",
+      String(i === currentImage)
+    );
+  });
+}
+
+// 開啟案例
+function openGallery(index) {
+  currentCase = index;
+  currentImage = 0;
+
+  const item = mobilityCases[index];
+
+  thumbs.innerHTML = "";
+
+  item.images.forEach((photo, i) => {
+    const btn = document.createElement("button");
+
+    btn.textContent = i + 1;
+    btn.type = "button";
+
+    btn.addEventListener("click", () => {
+      currentImage = i;
+      showImage();
+    });
+
+    thumbs.appendChild(btn);
+  });
+
+  showImage();
+
+  lightbox.classList.add("is-open");
+  document.body.style.overflow = "hidden";
+}
+
+// 關閉案例
+function closeGallery() {
+  lightbox.classList.remove("is-open");
+  document.body.style.overflow = "";
+}
+
+// 切換圖片
+function changeImage(direction) {
+  const total = mobilityCases[currentCase].images.length;
+
+  currentImage =
+    (currentImage + direction + total) % total;
+
+  showImage();
+}
+
+// 點擊卡片
+document.querySelectorAll(".gallery-open").forEach(btn => {
+  btn.addEventListener("click", () => {
+    openGallery(Number(btn.dataset.case));
+  });
+});
+
+// 上一張、下一張
+document.getElementById("lightbox-prev")
+  .addEventListener("click", () => changeImage(-1));
+
+document.getElementById("lightbox-next")
+  .addEventListener("click", () => changeImage(1));
+
+// 關閉按鈕
+document.getElementById("lightbox-close")
+  .addEventListener("click", closeGallery);
+
+// 點擊背景關閉
+lightbox.addEventListener("click", event => {
+  if (event.target === lightbox) {
+    closeGallery();
+  }
+});
+
+// 鍵盤控制
+document.addEventListener("keydown", event => {
+  if (!lightbox.classList.contains("is-open")) return;
+
+  if (event.key === "Escape") closeGallery();
+  if (event.key === "ArrowLeft") changeImage(-1);
+  if (event.key === "ArrowRight") changeImage(1);
+});
+
+// 手機左右滑動
+const stage = document.getElementById("lightbox-stage");
+
+stage.addEventListener("touchstart", event => {
+  touchStartX = event.changedTouches[0].screenX;
+}, { passive: true });
+
+stage.addEventListener("touchend", event => {
+  const distance =
+    event.changedTouches[0].screenX - touchStartX;
+
+  if (Math.abs(distance) > 45) {
+    changeImage(distance < 0 ? 1 : -1);
+  }
+}, { passive: true });
     @media (max-width: 760px) {
       .container { width: min(100% - 28px, var(--max-width)); }
       .nav { min-height: 64px; flex-wrap: wrap; padding: 12px 0; }
@@ -396,21 +592,69 @@
             <p class="section-intro">呈現真實的動作教學、器材使用或課程片段。每張圖片加上簡短說明，並確認拍攝者及入鏡者同意公開。</p>
           </div>
         </div>
-        <div class="gallery-grid">
-          <!-- 有新照片時，可複製整個 gallery-card 區塊 -->
-          <article class="gallery-card">
-            <div class="media-placeholder"><div><strong>教學照片待放入</strong><span>images/teaching-01.jpg</span></div></div>
-            <div class="card-body"><h3>【照片標題待填】</h3><p>【說明待填】</p></div>
-          </article>
-          <article class="gallery-card">
-            <div class="media-placeholder"><div><strong>教學照片待放入</strong><span>images/teaching-02.jpg</span></div></div>
-            <div class="card-body"><h3>【照片標題待填】</h3><p>【說明待填】</p></div>
-          </article>
-          <article class="gallery-card">
-            <div class="media-placeholder"><div><strong>訓練紀錄待放入</strong><span>images/teaching-03.jpg</span></div></div>
-            <div class="card-body"><h3>【照片標題待填】</h3><p>【說明待填】</p></div>
-          </article>
+  <div class="gallery-grid" id="mobility-gallery">
+
+  <article class="gallery-card">
+    <button class="gallery-open" data-case="0" type="button">
+      <div class="gallery-cover">
+        <div>
+          <strong>肩關節活動度改善</strong>
+          <span>前後評估與訓練過程</span>
         </div>
+      </div>
+      <div class="card-body">
+        <span class="tag">MOBILITY CASE 01</span>
+        <h3>肩關節活動度改善</h3>
+        <p>呈現肩關節活動度改善前後的變化。</p>
+        <div class="gallery-meta">
+          <span>查看案例</span>
+          <span>OPEN ↗</span>
+        </div>
+      </div>
+    </button>
+  </article>
+
+  <article class="gallery-card">
+    <button class="gallery-open" data-case="1" type="button">
+      <div class="gallery-cover">
+        <div>
+          <strong>髖關節活動度改善</strong>
+          <span>前後評估與訓練過程</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <span class="tag">MOBILITY CASE 02</span>
+        <h3>髖關節活動度改善</h3>
+        <p>呈現髖關節活動度改善前後的變化。</p>
+        <div class="gallery-meta">
+          <span>查看案例</span>
+          <span>OPEN ↗</span>
+        </div>
+      </div>
+    </button>
+  </article>
+
+  <article class="gallery-card">
+    <button class="gallery-open" data-case="2" type="button">
+      <div class="gallery-cover">
+        <div>
+          <strong>踝關節活動度改善</strong>
+          <span>前後評估與訓練過程</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <span class="tag">MOBILITY CASE 03</span>
+        <h3>踝關節活動度改善</h3>
+        <p>呈現踝關節活動度改善前後的變化。</p>
+        <div class="gallery-meta">
+          <span>查看案例</span>
+          <span>OPEN ↗</span>
+        </div>
+      </div>
+    </button>
+  </article>
+
+</div>
       </div>
     </section>
 
@@ -437,7 +681,32 @@
       </div>
     </section>
   </main>
+<!-- 活動度案例圖片瀏覽器 -->
+<div class="lightbox" id="gallery-lightbox">
 
+  <div class="lightbox-dialog">
+
+    <div class="lightbox-top">
+      <h3 id="lightbox-title">案例名稱</h3>
+      <span id="lightbox-counter">1 / 4</span>
+      <button id="lightbox-close" type="button">✕ 關閉</button>
+    </div>
+
+    <div class="lightbox-stage" id="lightbox-stage">
+      <img id="lightbox-image" src="" alt="">
+    </div>
+
+    <p class="lightbox-caption" id="lightbox-caption"></p>
+
+    <div class="lightbox-controls">
+      <button id="lightbox-prev" type="button">← 上一張</button>
+      <button id="lightbox-next" type="button">下一張 →</button>
+    </div>
+
+    <div class="lightbox-thumbs" id="lightbox-thumbs"></div>
+
+  </div>
+</div>
   <footer>
     <div class="container footer-inner">
       <span>© <span id="year"></span> 【姓名待填】</span>
@@ -462,7 +731,202 @@
         menuButton.setAttribute("aria-expanded", "false");
       });
     });
+// 活動度改善案例資料
+const mobilityCases = [
+  {
+    title: "肩關節活動度改善",
+    images: [
+      {
+        src: "images/shoulder-before.jpg",
+        caption: "改善前｜初始活動度評估"
+      },
+      {
+        src: "images/shoulder-process-01.jpg",
+        caption: "訓練過程｜動作一"
+      },
+      {
+        src: "images/shoulder-process-02.jpg",
+        caption: "訓練過程｜動作二"
+      },
+      {
+        src: "images/shoulder-after.jpg",
+        caption: "改善後｜再次活動度評估"
+      }
+    ]
+  },
 
+  {
+    title: "髖關節活動度改善",
+    images: [
+      {
+        src: "images/hip-before.jpg",
+        caption: "改善前"
+      },
+      {
+        src: "images/hip-process-01.jpg",
+        caption: "訓練過程一"
+      },
+      {
+        src: "images/hip-process-02.jpg",
+        caption: "訓練過程二"
+      },
+      {
+        src: "images/hip-after.jpg",
+        caption: "改善後"
+      }
+    ]
+  },
+
+  {
+    title: "踝關節活動度改善",
+    images: [
+      {
+        src: "images/ankle-before.jpg",
+        caption: "改善前"
+      },
+      {
+        src: "images/ankle-process-01.jpg",
+        caption: "訓練過程一"
+      },
+      {
+        src: "images/ankle-process-02.jpg",
+        caption: "訓練過程二"
+      },
+      {
+        src: "images/ankle-after.jpg",
+        caption: "改善後"
+      }
+    ]
+  }
+];
+
+// 取得 HTML 元素
+const lightbox = document.getElementById("gallery-lightbox");
+const image = document.getElementById("lightbox-image");
+const title = document.getElementById("lightbox-title");
+const caption = document.getElementById("lightbox-caption");
+const counter = document.getElementById("lightbox-counter");
+const thumbs = document.getElementById("lightbox-thumbs");
+
+let currentCase = 0;
+let currentImage = 0;
+let touchStartX = 0;
+
+// 顯示目前圖片
+function showImage() {
+  const item = mobilityCases[currentCase];
+  const photo = item.images[currentImage];
+
+  title.textContent = item.title;
+  image.src = photo.src;
+  image.alt = photo.caption;
+  caption.textContent = photo.caption;
+
+  counter.textContent =
+    `${currentImage + 1} / ${item.images.length}`;
+
+  thumbs.querySelectorAll("button").forEach((btn, i) => {
+    btn.setAttribute(
+      "aria-current",
+      String(i === currentImage)
+    );
+  });
+}
+
+// 開啟案例
+function openGallery(index) {
+  currentCase = index;
+  currentImage = 0;
+
+  const item = mobilityCases[index];
+
+  thumbs.innerHTML = "";
+
+  item.images.forEach((photo, i) => {
+    const btn = document.createElement("button");
+
+    btn.textContent = i + 1;
+    btn.type = "button";
+
+    btn.addEventListener("click", () => {
+      currentImage = i;
+      showImage();
+    });
+
+    thumbs.appendChild(btn);
+  });
+
+  showImage();
+
+  lightbox.classList.add("is-open");
+  document.body.style.overflow = "hidden";
+}
+
+// 關閉案例
+function closeGallery() {
+  lightbox.classList.remove("is-open");
+  document.body.style.overflow = "";
+}
+
+// 切換圖片
+function changeImage(direction) {
+  const total = mobilityCases[currentCase].images.length;
+
+  currentImage =
+    (currentImage + direction + total) % total;
+
+  showImage();
+}
+
+// 點擊卡片
+document.querySelectorAll(".gallery-open").forEach(btn => {
+  btn.addEventListener("click", () => {
+    openGallery(Number(btn.dataset.case));
+  });
+});
+
+// 上一張、下一張
+document.getElementById("lightbox-prev")
+  .addEventListener("click", () => changeImage(-1));
+
+document.getElementById("lightbox-next")
+  .addEventListener("click", () => changeImage(1));
+
+// 關閉按鈕
+document.getElementById("lightbox-close")
+  .addEventListener("click", closeGallery);
+
+// 點擊背景關閉
+lightbox.addEventListener("click", event => {
+  if (event.target === lightbox) {
+    closeGallery();
+  }
+});
+
+// 鍵盤控制
+document.addEventListener("keydown", event => {
+  if (!lightbox.classList.contains("is-open")) return;
+
+  if (event.key === "Escape") closeGallery();
+  if (event.key === "ArrowLeft") changeImage(-1);
+  if (event.key === "ArrowRight") changeImage(1);
+});
+
+// 手機左右滑動
+const stage = document.getElementById("lightbox-stage");
+
+stage.addEventListener("touchstart", event => {
+  touchStartX = event.changedTouches[0].screenX;
+}, { passive: true });
+
+stage.addEventListener("touchend", event => {
+  const distance =
+    event.changedTouches[0].screenX - touchStartX;
+
+  if (Math.abs(distance) > 45) {
+    changeImage(distance < 0 ? 1 : -1);
+  }
+}, { passive: true });
     // 自動更新頁尾年份
     document.getElementById("year").textContent = new Date().getFullYear();
 
